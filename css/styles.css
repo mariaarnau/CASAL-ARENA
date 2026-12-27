@@ -541,3 +541,8 @@ body.is-locked { overflow: hidden; }
 .nav a.nav__reserva::after { display: none; }
 .nav a.nav__reserva:hover { background: var(--orange-deep); border-color: var(--orange-deep); color: #fff; transform: translateY(-1px); }
 @media (max-width: 1080px) { .nav a.nav__reserva { font-size: 1rem; padding: 14px 40px; } }
+
+/* Día especial dentro de la tabla de horario */
+.hours s { opacity: .5; font-size: .85em; }
+.hours .sp { margin-left: .5em; color: var(--orange-deep); font-weight: 700; white-space: nowrap; }
+.dark .hours .sp, .panel--dark .hours .sp { color: var(--gold-lt); }

@@ -79,8 +79,15 @@
   $$("[data-open-status]").forEach(function (el) { el.innerHTML = statusHTML(); });
   $$("[data-hours]").forEach(function (t) {
     var n = madridNow();
+    var base = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     t.innerHTML = (K.horario || []).map(function (r, i) {
-      return '<tr' + (i === n.day ? ' class="is-today"' : "") + "><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>";
+      // ¿Hay un día especial esta semana que caiga en este día de la semana?
+      var d = new Date(base + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + ((i - n.day + 7) % 7));
+      var iso = d.toISOString().slice(0, 10), sp = null;
+      ESP.forEach(function (e) { if (e.fecha === iso && e.texto !== r[1]) sp = e; });
+      var cell = esc(r[1]);
+      if (sp) cell = "<s>" + esc(r[1]) + '</s> <b class="sp">' + esc(sp.texto) + " " + esc(fmt(d, { day: "numeric", month: "short", timeZone: "UTC" }).replace(".", "")) + "</b>";
+      return '<tr' + (i === n.day ? ' class="is-today"' : "") + "><td>" + esc(r[0]) + "</td><td>" + cell + "</td></tr>";
     }).join("");
   });
   $$("[data-hours-note]").forEach(function (el) { el.textContent = K.horarioNota || ""; });
