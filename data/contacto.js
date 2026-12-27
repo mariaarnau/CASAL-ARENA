@@ -2,16 +2,20 @@
 window.CONTACTO = {
   nombre: "Casal Arena València",
   direccion: ["C. d'Antonio Ferrandis, 24", "Quatre Carreres", "46013 València"],
-  // Horario habitual. ÚNICO sitio donde se edita: la web ("abierto ahora") y los datos para Google se generan de aquí.
-  // Sábado y domingo desde las 10:00 (aviso del local, 27/12/2026); sábado cierra a la 1:00 según la ficha de Google. Cuando funcione la sincronización con Google (data/horario-google.js) este horario queda solo como respaldo.
+  // Horario habitual. ÚNICO sitio donde se edita a mano (si no hay sincronización con Google).
+  // Copiado del panel de Google del 27/12/2026. Los días sueltos (festivos) van en "especiales" y caducan solos.
   horario: [
-    ["Lunes", "Cerrado"],
-    ["Martes", "17:00 – 23:00"],
+    ["Lunes", "16:00 – 23:00"],
+    ["Martes", "16:00 – 23:00"],
     ["Miércoles", "17:00 – 23:00"],
     ["Jueves", "17:00 – 23:00"],
-    ["Viernes", "17:00 – 00:00"],
+    ["Viernes", "17:00 – 01:00"],
     ["Sábado", "10:00 – 01:00"],
     ["Domingo", "10:00 – 23:00"]
+  ],
+  // Días con horario distinto al habitual. Formato: { fecha: "AAAA-MM-DD", dia: "Jueves 31 dic", texto: "Cerrado" }
+  especiales: [
+    { fecha: "2026-12-31", dia: "Jueves 31 dic (Nochevieja)", texto: "Cerrado" }
   ],
   horarioNota: "Los horarios pueden cambiar en función de los eventos del Roig Arena.",
   instagram: "https://www.instagram.com/casalarena_/",

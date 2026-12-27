@@ -15,6 +15,7 @@
   var K = window.CONTACTO || {};
   var HG = window.HORARIO_GOOGLE; // horario sincronizado con Google (si existe, manda sobre el manual)
   if (HG && HG.horario && HG.horario.length === 7) K.horario = HG.horario;
+  var ESP = (HG && HG.especiales) || K.especiales || []; // días con horario especial (Google o manual)
   var C = window.CARTA || { categorias: [] };
   var P = window.PARTIDOS || { partidos: [] };
 
@@ -61,7 +62,7 @@
     if (H.length !== 7) return "";
     var n = madridNow();
     var iso = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-    ((HG && HG.especiales) || []).forEach(function (e) { if (e.fecha === iso) H[n.day][1] = e.texto; }); // día especial (festivo)
+    ESP.forEach(function (e) { if (e.fecha === iso) H[n.day][1] = e.texto; }); // día especial (festivo)
     var today = parseRange(H[n.day][1]);
     var prev = parseRange(H[(n.day + 6) % 7][1]); // cierre pasada la medianoche del día anterior
     if (prev && prev.b > 1440 && n.min < prev.b - 1440) {
@@ -84,7 +85,7 @@
   });
   $$("[data-hours-note]").forEach(function (el) { el.textContent = K.horarioNota || ""; });
   var todayISO = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  var esp = (HG && HG.especiales || []).filter(function (e) { return e.fecha >= todayISO; });
+  var esp = ESP.filter(function (e) { return e.fecha >= todayISO; });
   $$("[data-hours-special]").forEach(function (el) {
     if (!esp.length) return;
     el.hidden = false;
