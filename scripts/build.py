@@ -10,10 +10,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def opening_hours_spec():
     """Horario para Google, generado desde data/contacto.js (única fuente)."""
     src = open(os.path.join(ROOT, "data", "contacto.js"), encoding="utf-8").read()
+    g = os.path.join(ROOT, "data", "horario-google.js")
+    if os.path.exists(g):
+        gs = open(g, encoding="utf-8").read()
+        if '"horario"' in gs:  # sincronizado con Google: manda sobre el manual
+            src = gs
     dias = {"Lunes": "Monday", "Martes": "Tuesday", "Miércoles": "Wednesday", "Jueves": "Thursday",
             "Viernes": "Friday", "Sábado": "Saturday", "Domingo": "Sunday"}
     grupos = {}
-    for dia, rango in re.findall(r'\["(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)",\s*"([^"]+)"\]', src):
+    for dia, rango in re.findall(r'\[\s*"(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)",\s*"([^"]+)"\s*\]', src):
         m = re.match(r"(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})", rango)
         if m:
             grupos.setdefault((m.group(1).zfill(5), m.group(2).zfill(5)), []).append(dias[dia])
@@ -122,6 +127,7 @@ SCRIPTS = """<script src="data/carta.js"></script>
 <script src="data/partidos.js"></script>
 <script src="data/eventos.js"></script>
 <script src="data/contacto.js"></script>
+<script src="data/horario-google.js"></script>
 <script src="js/main.js?v=20261019"></script>
 </body>
 </html>
@@ -297,6 +303,7 @@ home = f"""<section class="hero">
       <h3 class="display">Horario</h3>
       <table class="hours" data-hours></table>
       <p class="note" data-hours-note></p>
+      <p class="note note--special" data-hours-special hidden></p>
     </div>
   </div>
 </section>
@@ -513,6 +520,7 @@ local = phero("assets/img/local-pared-casal-arena.jpg", "Un rincón con sabor a 
       <h2 class="display h-lg">Horario</h2>
       <table class="hours" data-hours></table>
       <p class="note" data-hours-note></p>
+      <p class="note note--special" data-hours-special hidden></p>
     </div>
     <div class="panel reveal">
       <p class="eyebrow" style="margin:0">Dónde estamos</p>
@@ -602,6 +610,7 @@ contacto = phero("assets/img/fachada-noche.jpg", "Te esperamos en casa", "Contac
         <h3 class="display">Horario</h3>
         <table class="hours" data-hours></table>
         <p class="note" style="margin-top:12px" data-hours-note></p>
+        <p class="note note--special" data-hours-special hidden></p>
       </div>
       <div>
         <h3 class="display">Escríbenos</h3>

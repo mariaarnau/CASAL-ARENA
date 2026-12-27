@@ -20,3 +20,10 @@ Páginas: `index.html`, `quienes-somos.html`, `carta.html`, `el-local.html`, `va
 La web se publica con GitHub Pages desde la rama `claude/inspiring-einstein-ezq7tr` en https://casalarena.com.
 Si un cambio no aparece: pestaña Actions → "pages build and deployment" → comprobar que el último está en verde
 (si falló, "Re-run all jobs"). Después, recarga forzada o ventana privada.
+
+## Horario sincronizado con Google
+- `data/contacto.js`: horario manual (respaldo). `data/horario-google.js`: horario leído de la ficha de Google (si no es `null`, manda este).
+- `scripts/sync-horario-google.py` lo actualiza (Places API) y `.github/workflows/sync-horario.yml` lo ejecuta cada día.
+- Requisitos: secreto `GOOGLE_MAPS_API_KEY` en GitHub (Settings → Secrets and variables → Actions) y que esta rama sea la predeterminada,
+  porque GitHub solo lanza tareas programadas desde la rama predeterminada. Para probar: Actions → "Sincronizar horario con Google" → Run workflow.
+- Distingue el horario habitual de los días especiales (festivos): estos salen como «Horario especial» bajo la tabla y en el aviso «Abierto ahora».

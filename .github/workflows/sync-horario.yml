@@ -1,0 +1,52 @@
+name: Sincronizar horario con Google
+
+# Cada día lee el horario de la ficha de Google de Casal Arena y actualiza la web.
+# OJO: GitHub solo ejecuta tareas programadas desde la rama PREDETERMINADA del repositorio.
+# Hay que poner esta rama como predeterminada (Settings → General → Default branch) o fusionarla en main.
+on:
+  schedule:
+    - cron: "17 5 * * *"   # 05:17 UTC, todos los días
+  workflow_dispatch:        # botón "Run workflow" para probar a mano
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: sync-horario
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/inspiring-einstein-ezq7tr   # rama que publica casalarena.com
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Leer horario de Google
+        env:
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+        run: python3 scripts/sync-horario-google.py
+
+      - name: Regenerar la web
+        run: python3 scripts/build.py
+
+      - name: Publicar si hay cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Horario sincronizado con Google"
+            git push
+            gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+          else
+            echo "Sin cambios."
+          fi

@@ -13,6 +13,8 @@
   var TZ = "Europe/Madrid";
   var fmt = function (d, o) { return new Intl.DateTimeFormat("es-ES", Object.assign({ timeZone: TZ }, o)).format(d); };
   var K = window.CONTACTO || {};
+  var HG = window.HORARIO_GOOGLE; // horario sincronizado con Google (si existe, manda sobre el manual)
+  if (HG && HG.horario && HG.horario.length === 7) K.horario = HG.horario;
   var C = window.CARTA || { categorias: [] };
   var P = window.PARTIDOS || { partidos: [] };
 
@@ -55,9 +57,12 @@
     return { a: a, b: b, open: m[1] + ":" + m[2], close: m[3] + ":" + m[4] };
   }
   function statusHTML() {
-    var H = K.horario || [];
+    var H = (K.horario || []).map(function (r) { return r.slice(); });
     if (H.length !== 7) return "";
-    var n = madridNow(), today = parseRange(H[n.day][1]);
+    var n = madridNow();
+    var iso = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    ((HG && HG.especiales) || []).forEach(function (e) { if (e.fecha === iso) H[n.day][1] = e.texto; }); // día especial (festivo)
+    var today = parseRange(H[n.day][1]);
     var prev = parseRange(H[(n.day + 6) % 7][1]); // cierre pasada la medianoche del día anterior
     if (prev && prev.b > 1440 && n.min < prev.b - 1440) {
       return '<span class="dot"></span>Abierto ahora · hasta las ' + prev.close;
@@ -78,6 +83,13 @@
     }).join("");
   });
   $$("[data-hours-note]").forEach(function (el) { el.textContent = K.horarioNota || ""; });
+  var todayISO = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  var esp = (HG && HG.especiales || []).filter(function (e) { return e.fecha >= todayISO; });
+  $$("[data-hours-special]").forEach(function (el) {
+    if (!esp.length) return;
+    el.hidden = false;
+    el.textContent = "Horario especial: " + esp.map(function (e) { return e.dia + ", " + e.texto.toLowerCase(); }).join(" · ");
+  });
 
   /* ---------- Datos de contacto ---------- */
   var q = encodeURIComponent(K.mapsQuery || "Casal Arena Valencia");
