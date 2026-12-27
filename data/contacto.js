@@ -2,15 +2,16 @@
 window.CONTACTO = {
   nombre: "Casal Arena València",
   direccion: ["C. d'Antonio Ferrandis, 24", "Quatre Carreres", "46013 València"],
-  // Horario habitual (fuente: story de Instagram del local).
+  // Horario habitual. ÚNICO sitio donde se edita: la web ("abierto ahora") y los datos para Google se generan de aquí.
+  // Sábado y domingo desde las 10:00 (aviso del local, 27/12/2026); las horas de cierre se mantienen: CONFIRMAR.
   horario: [
     ["Lunes", "Cerrado"],
     ["Martes", "17:00 – 23:00"],
     ["Miércoles", "17:00 – 23:00"],
     ["Jueves", "17:00 – 23:00"],
     ["Viernes", "17:00 – 00:00"],
-    ["Sábado", "17:00 – 00:00"],
-    ["Domingo", "17:00 – 23:00"]
+    ["Sábado", "10:00 – 00:00"],
+    ["Domingo", "10:00 – 23:00"]
   ],
   horarioNota: "Los horarios pueden cambiar en función de los eventos del Roig Arena.",
   instagram: "https://www.instagram.com/casalarena_/",

@@ -3,9 +3,22 @@
 Uso, desde la raíz del repositorio:  python3 scripts/build.py
 Los textos de carta, horario, partidos y contacto NO están aquí: viven en data/*.js
 """
-import os
+import os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def opening_hours_spec():
+    """Horario para Google, generado desde data/contacto.js (única fuente)."""
+    src = open(os.path.join(ROOT, "data", "contacto.js"), encoding="utf-8").read()
+    dias = {"Lunes": "Monday", "Martes": "Tuesday", "Miércoles": "Wednesday", "Jueves": "Thursday",
+            "Viernes": "Friday", "Sábado": "Saturday", "Domingo": "Sunday"}
+    grupos = {}
+    for dia, rango in re.findall(r'\["(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)",\s*"([^"]+)"\]', src):
+        m = re.match(r"(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})", rango)
+        if m:
+            grupos.setdefault((m.group(1).zfill(5), m.group(2).zfill(5)), []).append(dias[dia])
+    return [{"@type": "OpeningHoursSpecification", "dayOfWeek": d, "opens": a, "closes": c} for (a, c), d in grupos.items()]
+
 
 ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 COURT = ''  # diseño minimalista: sin líneas de pista decorativas
@@ -144,10 +157,7 @@ JSONLD = "\n<script type=\"application/ld+json\">" + _json.dumps({
     "priceRange": "10–20 €",
     "address": {"@type": "PostalAddress", "streetAddress": "C. d'Antonio Ferrandis, 24", "addressLocality": "València", "postalCode": "46013", "addressRegion": "Comunitat Valenciana", "addressCountry": "ES"},
     "hasMap": "https://maps.google.com/?cid=8560584092342350671",
-    "openingHoursSpecification": [
-        {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Sunday"], "opens": "17:00", "closes": "23:00"},
-        {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday", "Saturday"], "opens": "17:00", "closes": "00:00"},
-    ],
+    "openingHoursSpecification": opening_hours_spec(),
     "sameAs": ["https://www.instagram.com/casalarena_/", "https://www.tiktok.com/@casalarenavalencia"],
 }, ensure_ascii=False, indent=1) + "</script>"
 
